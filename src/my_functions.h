@@ -12,7 +12,7 @@
 #define RIGHT_ENCODER_A_PIN 7   // Dead channel A (unused for counting)
 #define RIGHT_ENCODER_B_PIN 14  // Working single-channel B for right encoder
 #define SERVO_PIN 17
-#define ServoArraySize 37 // 19 for 10 steps, 181 for 1 step, 37 for 5 step
+#define ServoArraySize 19 // 19 for 10 steps, 181 for 1 step, 37 for 5 step
 
 // --- Motor IN Pins from MCU 1 (IN1..IN4) ---
 #define MOTOR_IN1_PIN 10

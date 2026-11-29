@@ -19,7 +19,7 @@ static char WIFI_SSID[] = "Redmi 12 5G";
 static char WIFI_PASSWORD[] = "aadeeb12";
 static const char AGENT_IP[] = "10.154.226.23";
 static const uint16_t AGENT_PORT = 8888;
-const unsigned int timer_timeout_ms = 500;
+const unsigned int timer_timeout_ms = 100;
 
 static rcl_publisher_t wheel_encoder_pub;
 static sensor_msgs__msg__JointState encoder_msg;
@@ -43,7 +43,7 @@ Servo scannerServo;
 static constexpr float SERVO_CENTER_DEG = 90.0f;   // Servo angle that points straight forward (+X)
 static constexpr float SERVO_MIN_DEG    = 0.0f;    // Physical servo sweep start
 static constexpr float SERVO_MAX_DEG    = 180.0f;  // Physical servo sweep end
-static constexpr float SERVO_STEP_DEG   = 5.0f;    // Angular step in degrees
+static constexpr float SERVO_STEP_DEG   = 10.0f;    // Angular step in degrees
 static const bool  SERVO_INVERT_YAW = false;   // Set true if higher servo deg = clockwise (-Z yaw)
 
 // Compute scan span relative to SERVO_CENTER_DEG

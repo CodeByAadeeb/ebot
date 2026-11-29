@@ -39,8 +39,8 @@ float last_scan_y = 0.0;
 const float MIN_RESCAN_DISTANCE = 150.0;  // mm — tune this
 const int x_offset = 54.0;
 const int y_offset = 0;
-const int SERVO_STEP_SIZE = 5;
-const unsigned long SERVO_SETTLE_MS = 120;
+const int SERVO_STEP_SIZE = 10;
+const unsigned long SERVO_SETTLE_MS = 70;
 bool waiting_for_settle = false;
 unsigned long servo_step_time = 0;
 
