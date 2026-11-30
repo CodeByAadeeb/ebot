@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <ArduinoOTA.h>
 #include <micro_ros_platformio.h>
 #include <rmw_microros/rmw_microros.h>
 #include "my_functions.h"
@@ -43,7 +44,7 @@ Servo scannerServo;
 static constexpr float SERVO_CENTER_DEG = 90.0f;   // Servo angle that points straight forward (+X)
 static constexpr float SERVO_MIN_DEG    = 0.0f;    // Physical servo sweep start
 static constexpr float SERVO_MAX_DEG    = 180.0f;  // Physical servo sweep end
-static constexpr float SERVO_STEP_DEG   = 10.0f;    // Angular step in degrees
+static constexpr float SERVO_STEP_DEG   = 5.0f;    // Angular step in degrees
 static const bool  SERVO_INVERT_YAW = false;   // Set true if higher servo deg = clockwise (-Z yaw)
 
 // Compute scan span relative to SERVO_CENTER_DEG
@@ -276,6 +277,10 @@ void setup() {
   set_microros_wifi_transports(WIFI_SSID, WIFI_PASSWORD, agent_ip, AGENT_PORT);
   delay(2000);
 
+  Serial.print("ESP32 IP Address: ");
+  Serial.println(WiFi.localIP());
+  ArduinoOTA.begin();
+
   allocator = rcl_get_default_allocator();
 
   RCCHECK(rclc_support_init(&support, 0, NULL, &allocator));
@@ -371,6 +376,8 @@ void setup() {
 }
 
 void loop() {
+  ArduinoOTA.handle();
+
   if (micro_ros_init_failed) {
     delay(2000);
     return;
