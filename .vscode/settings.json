@@ -1,0 +1,25 @@
+{
+    "ROS2.distro": "jazzy",
+    "python.autoComplete.extraPaths": [
+        "/home/codebyaadeeb/ros2_ws/install/algorithms/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/strata_ws/install/strata_slam/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/strata_ws/install/pid_controller/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/strata_ws/install/cmd_vel_controller/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/my_robot_ws/install/yolov8_msgs/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/my_robot_ws/install/yolobot_recognition/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/my_robot_ws/install/yolo_ros/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/my_robot_ws/install/yolo_msgs/lib/python3.12/site-packages",
+        "/opt/ros/jazzy/lib/python3.12/site-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/codebyaadeeb/ros2_ws/install/algorithms/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/strata_ws/install/strata_slam/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/strata_ws/install/pid_controller/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/strata_ws/install/cmd_vel_controller/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/my_robot_ws/install/yolov8_msgs/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/my_robot_ws/install/yolobot_recognition/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/my_robot_ws/install/yolo_ros/lib/python3.12/site-packages",
+        "/home/codebyaadeeb/my_robot_ws/install/yolo_msgs/lib/python3.12/site-packages",
+        "/opt/ros/jazzy/lib/python3.12/site-packages"
+    ]
+}
