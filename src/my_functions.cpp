@@ -32,7 +32,7 @@ float robot_y = 0.0;
 const int MIN_ANGLE = 0;     // Semicircle start angle
 const int MAX_ANGLE = 180;   // Semicircle end angle
 const int STEP_DELAY = 15;
-int current_servo_angle;
+float current_servo_angle = 0.0;
 bool sweepForward = true;
 float last_scan_x = 0.0;
 float last_scan_y = 0.0;

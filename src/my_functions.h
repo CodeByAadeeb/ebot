@@ -49,7 +49,7 @@ extern const unsigned long LOOP_INTERVAL_MS;
 extern const int MIN_ANGLE;     // Semicircle start angle
 extern const int MAX_ANGLE;   // Semicircle end angle
 extern const int STEP_DELAY;
-extern int current_servo_angle;
+extern float current_servo_angle;
 extern bool sweepForward;
 extern float last_scan_x;
 extern float last_scan_y;

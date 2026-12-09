@@ -18,7 +18,7 @@
 
 static char WIFI_SSID[] = "Redmi 12 5G";
 static char WIFI_PASSWORD[] = "aadeeb12";
-static const char AGENT_IP[] = "10.159.63.23";
+static const char AGENT_IP[] = "10.64.86.23";
 static const uint16_t AGENT_PORT = 8888;
 const unsigned int timer_timeout_ms = 100;
 
@@ -112,6 +112,12 @@ static void fill_synced_stamp(builtin_interfaces__msg__Time & stamp) {
 void timer_callback(rcl_timer_t * timer, int64_t last_call_time) {
   (void) last_call_time;
   if (timer != NULL) {
+    // Inside timer_callback (runs at 10 Hz)
+    static uint8_t sync_ticks = 0;
+    if (++sync_ticks >= 50) {
+        rmw_uros_sync_session(50);
+        sync_ticks = 0;
+    }
 
     int32_t current_ticks_left  = 0;
     int32_t current_ticks_right = 0;
@@ -140,6 +146,7 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time) {
 
     rosidl_runtime_c__String__assign(&encoder_msg.name.data[0], "left_wheel_joint");
     rosidl_runtime_c__String__assign(&encoder_msg.name.data[1], "right_wheel_joint");
+    fill_synced_stamp(encoder_msg.header.stamp);
     encoder_msg.position.data[0] = ((double)current_ticks_left / TICKS_PER_REVOLUTION) * 2.0 * M_PI;
     encoder_msg.position.data[1] = ((double)current_ticks_right / RIGHT_TICKS_PER_REVOLUTION) * 2.0 * M_PI;
     encoder_msg.velocity.data[0] =
@@ -148,6 +155,7 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time) {
       ((double)delta_right / RIGHT_TICKS_PER_REVOLUTION) * 2.0 * M_PI / (timer_timeout_ms / 1000.0);
 
     rosidl_runtime_c__String__assign(&servo_msg.name.data[0], "vl53l0x_joint");
+    fill_synced_stamp(servo_msg.header.stamp);
     servo_msg.position.data[0] = (double)(current_servo_angle * (M_PI / 180.0));
     RCSOFTCHECK(rcl_publish(&servo_pub, &servo_msg, NULL));
 
@@ -189,12 +197,71 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time) {
         servo_step_time = millis();
       } else if (millis() - servo_step_time >= SERVO_SETTLE_MS) {
         if (lox.isRangeComplete()) {
+
           distance_mm = lox.readRangeResult();
+
           last_tof_range_m =
               (distance_mm >= 30 && distance_mm <= 2000)
                   ? ((float)distance_mm / 1000.0f)
                   : INFINITY;
-        }
+
+          // Calculate the scan array index
+          float angle_rad =
+              servo_deg_to_scan_angle_rad((float)current_servo_angle);
+
+          long raw_idx = lround(
+              (angle_rad - SCAN_ANGLE_MIN_RAD) /
+              SCAN_ANGLE_INC_RAD
+          );
+
+          if (raw_idx >= 0 &&
+              (size_t)raw_idx < SCAN_NUM_READINGS) {
+
+              scan_ranges[(size_t)raw_idx] = last_tof_range_m;
+              scan_idx++;
+          }
+
+          // Advance only after a successful sensor read
+          if (sweepForward) {
+
+              current_servo_angle += SERVO_STEP_DEG;
+
+              if (current_servo_angle >= SERVO_MAX_DEG) {
+                  current_servo_angle = SERVO_MAX_DEG;
+
+                  sweepForward = false;
+                  perm_to_scan = false;
+                  scan_done_at_stop = true;
+                  sweep_ready_to_publish = true;
+              }
+
+          } else {
+
+              current_servo_angle -= SERVO_STEP_DEG;
+
+              if (current_servo_angle <= SERVO_MIN_DEG) {
+                  current_servo_angle = SERVO_MIN_DEG;
+
+                  sweepForward = true;
+                  perm_to_scan = false;
+                  scan_done_at_stop = true;
+                  sweep_ready_to_publish = true;
+              }
+          }
+
+          scannerServo.write((int)current_servo_angle);
+
+          rosidl_runtime_c__String__assign(
+              &servo_msg.name.data[0], "vl53l0x_joint"
+          );
+
+          servo_msg.position.data[0] =
+              (double)(current_servo_angle * (M_PI / 180.0));
+
+          RCSOFTCHECK(rcl_publish(&servo_pub, &servo_msg, NULL));
+
+          waiting_for_settle = false;
+      }
 
         float angle_rad = servo_deg_to_scan_angle_rad((float)current_servo_angle);
         long raw_idx = lround((angle_rad - SCAN_ANGLE_MIN_RAD) / SCAN_ANGLE_INC_RAD);
@@ -203,22 +270,26 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time) {
         }
 
         if (sweepForward) {
-          current_servo_angle += SERVO_STEP_DEG;
-          if (current_servo_angle >= SERVO_MAX_DEG) {
+          if (current_servo_angle >= SERVO_MAX_DEG - 0.01f) {
             current_servo_angle = SERVO_MAX_DEG;
             sweepForward = false;
             perm_to_scan = false;
             scan_done_at_stop = true;
             sweep_ready_to_publish = true;
           }
+          else {
+            current_servo_angle = fminf(current_servo_angle + SERVO_STEP_DEG, SERVO_MAX_DEG);
+          }
         } else {
-          current_servo_angle -= SERVO_STEP_DEG;
           if (current_servo_angle <= SERVO_MIN_DEG) {
             current_servo_angle = SERVO_MIN_DEG;
             sweepForward = true;
             perm_to_scan = false;
             scan_done_at_stop = true;
             sweep_ready_to_publish = true;
+          }
+          else {
+            current_servo_angle = fmaxf(current_servo_angle - SERVO_STEP_DEG, SERVO_MIN_DEG);
           }
         }
 
@@ -233,7 +304,7 @@ void timer_callback(rcl_timer_t * timer, int64_t last_call_time) {
 
     // Publish full sweep array once when this stop's sweep finishes
     if (sweep_ready_to_publish) {
-      rosidl_runtime_c__String__assign(&scan_msg.header.frame_id, "vl53l0x_1_1");
+      rosidl_runtime_c__String__assign(&scan_msg.header.frame_id, "vl53l0x_1");
       fill_synced_stamp(scan_msg.header.stamp);
       scan_msg.angle_min = SCAN_ANGLE_MIN_RAD;
       scan_msg.angle_max = SCAN_ANGLE_MAX_RAD;
@@ -358,6 +429,11 @@ void setup() {
     Serial.println("VL53L0X failed to start!");
     while (1);
   }
+  // 1. Enable Long Range preset (sets 0.1 MCPS signal limit & 18/14 VCSEL pulse periods)
+  lox.configSensor(Adafruit_VL53L0X::VL53L0X_SENSE_LONG_RANGE);
+  // 2. Increase timing budget from 33ms to 80ms (fits cleanly inside your 100ms timer_callback)
+  lox.setMeasurementTimingBudgetMicroSeconds(80000);
+
   lox.startRangeContinuous();
 
   ESP32PWM::allocateTimer(3);
