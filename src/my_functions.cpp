@@ -11,7 +11,7 @@ const float MOTOR_DATASHEET_CPR        = 4680.0;
 const float TICKS_PER_REVOLUTION       = MOTOR_DATASHEET_CPR / 2.0; // 2340.0
 const float RIGHT_TICKS_PER_REVOLUTION = MOTOR_DATASHEET_CPR / 2.0; // 2340.0
 const float DISTANCE_PER_TICK          = (M_PI * WHEEL_DIAMETER_MM) / TICKS_PER_REVOLUTION;
-const int8_t LEFT_ENCODER_SIGN         = -1;
+const int8_t LEFT_ENCODER_SIGN         = 1;
 
 // --- Tracking Variables ---
 int16_t prev_ticks_left  = 0;
